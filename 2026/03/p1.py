@@ -39,8 +39,8 @@ p1 = 0
 p2 = set()
 
 for size in range(1, max_sq_size):
-    for y in range(L):
-        for x in range(W):
+    for y in range(L - size):
+        for x in range(W - size):
 
             ul = (x, y)
             ur = (x+size, y)
