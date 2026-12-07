@@ -67,5 +67,3 @@ while to_explore:
 
 print(my_dict["SHOVEL"])
 print(my_dict["X"])
-
-
