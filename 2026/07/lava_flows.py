@@ -1,0 +1,68 @@
+with open("input.txt",'r') as f:
+    data = f.read()
+rows = data.split('\n')
+# print(rows)
+
+from collections import defaultdict, Counter
+
+my_dict = dict()
+to_explore = set()
+finished = set()
+
+for x in rows:
+    text = x.split()
+    if "at" in x:
+        coordinates = text[-1].split(',')
+        my_dict[text[0]] = (int(coordinates[0]), int(coordinates[-1]))
+        finished.add(text[0])
+    else:
+        my_dict[text[0]] = text[1:]
+        to_explore.add(text[0])
+
+while to_explore:
+    new_to_explore = set()
+    my_length = len(to_explore)
+    for item in to_explore:
+        text = my_dict[item]
+        if text[-2] == 'from':
+            neighbor = text[-1]
+            tuple1 = my_dict.get(neighbor, None)
+            if type(tuple1) == tuple:
+                item_tuple = text[1]
+                x, y = item_tuple.split(',')
+
+                x = int(x[1:]) if x[0] == '+' else int(x[1:]) * -1
+                y = int(y[1:]) if y[0] == '+' else int(y[1:]) * -1
+                
+                
+                item_tuple = (tuple1[0] + x, tuple1[1] + y)
+                my_dict[item] = item_tuple
+                finished.add(item)
+            else:
+                new_to_explore.add(item)
+
+        elif text[-2] == 'and':
+            neighbor1 = my_dict.get(text[-3], None)
+            neighbor2 = my_dict.get(text[-1], None)
+
+            if type(neighbor1) == tuple and type(neighbor2) == tuple:
+                dx = abs(neighbor1[0] - neighbor2[0])
+                dy = abs(neighbor1[1] - neighbor2[1])
+                dx = dx // 2
+                dy = dy // 2
+
+                my_dict[item] = (neighbor1[0]+dx, neighbor1[1]+dy)
+            else:
+                new_to_explore.add(item)
+            
+
+    if len(new_to_explore) == my_length:     
+        break
+    else:
+        to_explore = new_to_explore
+
+
+
+print(my_dict["SHOVEL"])
+
+
