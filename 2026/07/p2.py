@@ -5,100 +5,90 @@ rows = data.split('\n')
 
 from collections import defaultdict, Counter
 
-my_dict = dict()
+co_ordinate_dict = dict()
 to_explore = set()
-finished = set()
 
 for x in rows:
     text = x.split()
     if "at" in x:
         coordinates = text[-1].split(',')
-        my_dict[text[0]] = (int(coordinates[0]), int(coordinates[-1]))
-        finished.add(text[0])
+        co_ordinate_dict[text[0]] = (int(coordinates[0]), int(coordinates[-1]))
     else:
-        my_dict[text[0]] = text[1:]
-        to_explore.add(text[0])
+        to_explore.add(x)
+
+def reverse_from(text):
+    split_text = text.split()
+    new_key = split_text[-1]
+    old_key = split_text[0]
+
+    x, y = split_text[2].split(',')
+    x = '-' + x[1:] if x[0] == '+' else '+' + x[1:]
+    y = '-' + y[1:] if y[0] == '+' else '+' + y[1:]
+
+    reversed_text = [new_key, split_text[1], f"{x},{y}", split_text[-2], old_key]
+    return ' '.join(reversed_text)
+    
+# print(reverse_from('PPM is -61,+20 from VS'))
+
+def from_func(text):
+    split_text = text.split()
+    neighbor = split_text[-1]
+    new_key = split_text[0]
+
+    neighbor_coordinate = co_ordinate_dict.get(neighbor, None) # Do we have coordinate for that neighbor
+    if type(neighbor_coordinate) == tuple:
+        coordinate_offset = split_text[2]
+        x, y = coordinate_offset.split(',')
+
+        x = int(x[1:]) if x[0] == '+' else int(x)
+        y = int(y[1:]) if y[0] == '+' else int(y)
+        
+        coordinates = (neighbor_coordinate[0] + x, neighbor_coordinate[1] + y)
+        co_ordinate_dict[new_key] = coordinates
+        return set()
+    else:
+        return {text}
+
+def between_func(text): # A = (B+C)/2
+    split_text = text.split()
+    new_key = split_text[0]
+    neighbor1_key, neighbor2_key = split_text[-3], split_text[-1]
+    neighbor1 = co_ordinate_dict.get(neighbor1_key, None)
+    neighbor2 = co_ordinate_dict.get(neighbor2_key, None)
+
+    if type(neighbor1) == tuple and type(neighbor2) == tuple:
+        x = (neighbor1[0] + neighbor2[0]) // 2
+        y = (neighbor1[1] + neighbor2[1]) // 2
+        co_ordinate_dict[new_key] = (x, y)
+        return set()
+    
+    else:
+        return {text}
 
 
+updated_len = len(to_explore)
 
 while to_explore:
-    new_to_explore = set()
-    my_length = len(to_explore)
-    print(len(to_explore))
+    updated_items = set()
     for item in to_explore:
-        text = my_dict[item]
-        if text[-2] == 'from':
-            neighbor = text[-1]
-            tuple1 = my_dict.get(neighbor, None)
-            # print(item, text, neighbor, tuple1)
+        if "from" in item:
+            new_item = from_func(item)
+            if new_item:
+                new_item = from_func(reverse_from(item))
 
-            # if neighbor not in my_dict:
-            #     x, y = text[1].split(',')
-            #     x = '-' + x[1:] if x[0] == '+' else '+' + x[1:]
-            #     y = '-' + y[1:] if y[0] == '+' else '+' + y[1:]
+            updated_items.update(new_item)
+        elif "between" in item:
+            updated_items.update(between_func(item))
 
-            #     reversed_text = [text[0], f"{x},{y}", text[-2], item]
-            #     # print("reversed text", neighbor, reversed_text)
-            #     my_dict[neighbor] = reversed_text
-            #     new_to_explore.add(neighbor)
-
-
-            
-            if tuple1 is None:
-                # my_dict[text[-1]] = "????????"
-                new_to_explore.add(text[-1])
-            if type(tuple1) == tuple:
-                item_tuple = text[1]
-                x, y = item_tuple.split(',')
-
-                x = int(x[1:]) if x[0] == '+' else int(x)
-                y = int(y[1:]) if y[0] == '+' else int(y)
-                
-                item_tuple = (tuple1[0] + x, tuple1[1] + y)
-                my_dict[item] = item_tuple
-                finished.add(item)
-            else:
-                new_to_explore.add(item)
-
-        elif text[-2] == 'and': # Between
-            neighbor1 = my_dict.get(text[-3], None)
-            neighbor2 = my_dict.get(text[-1], None)
-
-
-            # if neighbor1 is None:
-            #     my_dict[text[-3]] = "????????"
-            #     new_to_explore.add(text[-3])
-
-            # if neighbor2 is None:
-            #     my_dict[text[-1]] = "????????"
-            #     new_to_explore.add(text[-1])
-
-
-            if type(neighbor1) == tuple and type(neighbor2) == tuple:
-                x = (neighbor1[0] + neighbor2[0]) // 2
-                y = (neighbor1[1] + neighbor2[1]) // 2
-                
-
-                my_dict[item] = (x, y)
-            else:
-                new_to_explore.add(item)
-            
-            
-
-    if len(new_to_explore) == my_length:     
+    if len(updated_items) == updated_len:
         break
     else:
-        to_explore = new_to_explore
-
-print(len(new_to_explore))
-
-# for k, v in my_dict.items():
-#         print(k,v)
+        updated_len = len(updated_items)
+        to_explore = updated_items
 
 
-print(my_dict["SHOVEL"])
-print(my_dict["X"])
-print(my_dict["MWK"])
-print(my_dict["FJP"])
 
 
+        # print(item)
+print(len(to_explore))
+print(co_ordinate_dict["SHOVEL"])

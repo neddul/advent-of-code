@@ -35,8 +35,8 @@ while to_explore:
                 item_tuple = text[1]
                 x, y = item_tuple.split(',')
 
-                x = int(x[1:]) if x[0] == '+' else int(x[1:]) * -1
-                y = int(y[1:]) if y[0] == '+' else int(y[1:]) * -1
+                x = int(x[1:]) if x[0] == '+' else int(x)
+                y = int(y[1:]) if y[0] == '+' else int(y)
                 
                 item_tuple = (tuple1[0] + x, tuple1[1] + y)
                 my_dict[item] = item_tuple
@@ -63,7 +63,12 @@ while to_explore:
     else:
         to_explore = new_to_explore
 
-
+# for x in 
+print(len(new_to_explore))
+print(new_to_explore)
 
 print(my_dict["SHOVEL"])
 print(my_dict["X"])
+print(my_dict["MWK"])
+print(my_dict["FJP"])
+
