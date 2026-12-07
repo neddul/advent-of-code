@@ -20,6 +20,10 @@ for x in rows:
         to_explore.add(text[0])
 
 while to_explore:
+    # for k, v in my_dict.items():
+    #     print(k,v)
+
+    # print()
     new_to_explore = set()
     my_length = len(to_explore)
     for item in to_explore:
@@ -34,24 +38,22 @@ while to_explore:
                 x = int(x[1:]) if x[0] == '+' else int(x[1:]) * -1
                 y = int(y[1:]) if y[0] == '+' else int(y[1:]) * -1
                 
-                
                 item_tuple = (tuple1[0] + x, tuple1[1] + y)
                 my_dict[item] = item_tuple
                 finished.add(item)
             else:
                 new_to_explore.add(item)
 
-        elif text[-2] == 'and':
+        elif text[-2] == 'and': # Between
             neighbor1 = my_dict.get(text[-3], None)
             neighbor2 = my_dict.get(text[-1], None)
 
             if type(neighbor1) == tuple and type(neighbor2) == tuple:
-                dx = abs(neighbor1[0] - neighbor2[0])
-                dy = abs(neighbor1[1] - neighbor2[1])
-                dx = dx // 2
-                dy = dy // 2
+                x = (neighbor1[0] + neighbor2[0]) // 2
+                y = (neighbor1[1] + neighbor2[1]) // 2
+                
 
-                my_dict[item] = (neighbor1[0]+dx, neighbor1[1]+dy)
+                my_dict[item] = (x, y)
             else:
                 new_to_explore.add(item)
             
@@ -64,5 +66,6 @@ while to_explore:
 
 
 print(my_dict["SHOVEL"])
+print(my_dict["X"])
 
 
